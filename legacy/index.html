@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Krishnapriya Rajeev — AI Engineer building production LLM agents, computer vision pipelines, and edge AI systems." />
+  <meta name="author" content="Krishnapriya Rajeev" />
+  <meta property="og:title" content="Krishnapriya Rajeev — AI Engineer" />
+  <meta property="og:description" content="AI Engineer shipping production LLM agents, computer vision, and edge AI." />
+  <meta property="og:type" content="website" />
+  <title>Krishnapriya Rajeev — AI Engineer</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/styles.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧠</text></svg>" />
+</head>
+<body>
+  <!-- Custom cursor -->
+  <div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
+  <div class="cursor-ring" id="cursorRing" aria-hidden="true"></div>
+
+  <!-- Scroll progress bar -->
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+  <!-- Loader -->
+  <div class="loader" id="loader" aria-hidden="true">
+    <div class="loader__inner">
+      <span class="loader__bracket">{</span>
+      <span class="loader__text" id="loaderText">initializing</span>
+      <span class="loader__bracket">}</span>
+    </div>
+  </div>
+
+  <!-- Navigation -->
+  <header class="nav" id="nav">
+    <a href="#home" class="nav__logo" data-cursor="hover">
+      <span class="nav__logo-mark">KR</span>
+      <span class="nav__logo-pulse"></span>
+    </a>
+    <nav class="nav__links" id="navLinks">
+      <a href="#about" data-cursor="hover">About</a>
+      <a href="#skills" data-cursor="hover">Skills</a>
+      <a href="#demo" data-cursor="hover">Live Demo</a>
+      <a href="#experience" data-cursor="hover">Experience</a>
+      <a href="#projects" data-cursor="hover">Projects</a>
+      <a href="#mentoring" data-cursor="hover">Speaking</a>
+      <a href="#contact" data-cursor="hover">Contact</a>
+    </nav>
+    <a href="mailto:krishofficial05@gmail.com" class="nav__cta" data-cursor="hover">Let's talk</a>
+    <button class="nav__burger" id="navBurger" aria-label="Toggle navigation">
+      <span></span><span></span><span></span>
+    </button>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero" id="home">
+      <canvas class="hero__canvas" id="neuralCanvas" aria-hidden="true"></canvas>
+      <div class="hero__glow" aria-hidden="true"></div>
+      <div class="hero__content">
+        <p class="hero__eyebrow reveal">
+          <span class="hero__status"></span>
+          Available for AI &amp; ML roles
+        </p>
+        <h1 class="hero__title reveal">
+          <span class="hero__name">Krishnapriya</span>
+          <span class="hero__name hero__name--accent">Rajeev</span>
+        </h1>
+        <div class="hero__role reveal">
+          <span class="hero__role-static">I build</span>
+          <span class="hero__role-dynamic" id="typewriter"></span>
+          <span class="hero__caret">|</span>
+        </div>
+        <p class="hero__desc reveal">
+          AI Engineer with ~2 years shipping production AI — LLM agents, computer vision
+          pipelines, edge AI, and large-scale data platforms across cloud and edge.
+        </p>
+        <div class="hero__actions reveal">
+          <a href="#experience" class="btn btn--primary" data-cursor="hover">
+            View my work
+            <svg viewBox="0 0 24 24" width="18" height="18"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+          <a href="#contact" class="btn btn--ghost" data-cursor="hover">Get in touch</a>
+        </div>
+        <div class="hero__socials reveal">
+          <a href="https://github.com/krishnapriyarajeev" target="_blank" rel="noopener" data-cursor="hover" aria-label="GitHub">GitHub</a>
+          <span class="hero__dot"></span>
+          <a href="https://www.linkedin.com/in/krishnapriya-rajeev-6b4808204" target="_blank" rel="noopener" data-cursor="hover" aria-label="LinkedIn">LinkedIn</a>
+          <span class="hero__dot"></span>
+          <a href="mailto:krishofficial05@gmail.com" data-cursor="hover">Email</a>
+          <span class="hero__dot"></span>
+          <span class="hero__loc">Chengannur, Kerala 🇮🇳</span>
+        </div>
+      </div>
+      <a href="#about" class="hero__scroll" data-cursor="hover" aria-label="Scroll down">
+        <span class="hero__scroll-text">scroll</span>
+        <span class="hero__scroll-line"></span>
+      </a>
+    </section>
+
+    <!-- MARQUEE -->
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee__track">
+        <span>PyTorch</span><span aria-hidden="true">✦</span>
+        <span>LangGraph</span><span aria-hidden="true">✦</span>
+        <span>YOLO</span><span aria-hidden="true">✦</span>
+        <span>TensorRT</span><span aria-hidden="true">✦</span>
+        <span>NVIDIA Jetson</span><span aria-hidden="true">✦</span>
+        <span>RAG Pipelines</span><span aria-hidden="true">✦</span>
+        <span>BigQuery</span><span aria-hidden="true">✦</span>
+        <span>Triton</span><span aria-hidden="true">✦</span>
+        <span>AWS SageMaker</span><span aria-hidden="true">✦</span>
+        <span>Edge AI</span><span aria-hidden="true">✦</span>
+        <span>PyTorch</span><span aria-hidden="true">✦</span>
+        <span>LangGraph</span><span aria-hidden="true">✦</span>
+        <span>YOLO</span><span aria-hidden="true">✦</span>
+        <span>TensorRT</span><span aria-hidden="true">✦</span>
+        <span>NVIDIA Jetson</span><span aria-hidden="true">✦</span>
+        <span>RAG Pipelines</span><span aria-hidden="true">✦</span>
+        <span>BigQuery</span><span aria-hidden="true">✦</span>
+        <span>Triton</span><span aria-hidden="true">✦</span>
+        <span>AWS SageMaker</span><span aria-hidden="true">✦</span>
+        <span>Edge AI</span><span aria-hidden="true">✦</span>
+      </div>
+    </div>
+
+    <!-- ABOUT -->
+    <section class="section about" id="about">
+      <div class="section__head reveal">
+        <span class="section__index">01</span>
+        <h2 class="section__title">Profile</h2>
+      </div>
+      <div class="about__grid">
+        <div class="about__lead reveal">
+          <p>
+            I'm an <strong>AI Engineer</strong> who likes to own systems end-to-end —
+            from data engineering and model training through observability and
+            deployment. I work comfortably across <strong>cloud and edge</strong>,
+            shipping things that run reliably in production.
+          </p>
+          <p>
+            My toolkit centers on <strong>Python, PyTorch, and LangGraph</strong>, but
+            the part I enjoy most is turning messy real-world problems into clean,
+            measurable pipelines — whether that's an LLM shopping assistant for retail
+            or a real-time vision system on an NVIDIA Jetson inside a car.
+          </p>
+          <a href="#contact" class="about__inline-link" data-cursor="hover">Let's build something →</a>
+        </div>
+        <div class="about__stats reveal">
+          <div class="stat" data-cursor="hover">
+            <span class="stat__num" data-count="2">0</span><span class="stat__suffix">+</span>
+            <span class="stat__label">Years shipping production AI</span>
+          </div>
+          <div class="stat" data-cursor="hover">
+            <span class="stat__num" data-count="20">0</span><span class="stat__suffix">M+</span>
+            <span class="stat__label">Legal docs in data pipeline</span>
+          </div>
+          <div class="stat" data-cursor="hover">
+            <span class="stat__num" data-count="5">0</span><span class="stat__suffix">×</span>
+            <span class="stat__label">Dashboard latency cut</span>
+          </div>
+          <div class="stat" data-cursor="hover">
+            <span class="stat__num" data-count="90">0</span><span class="stat__suffix">%</span>
+            <span class="stat__label">Manual annotation reduced</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SKILLS -->
+    <section class="section skills" id="skills">
+      <div class="section__head reveal">
+        <span class="section__index">02</span>
+        <h2 class="section__title">What I work with</h2>
+      </div>
+
+      <div class="skills__bar reveal">
+        <div class="skills__filters" id="skillsFilters" role="tablist" aria-label="Filter skills by category"></div>
+        <div class="skills__views" role="group" aria-label="Switch skills view">
+          <button class="skills__view-btn is-active" data-view="map" data-cursor="hover" aria-label="Constellation view">
+            <svg viewBox="0 0 24 24" width="16" height="16"><circle cx="5" cy="6" r="2" fill="currentColor"/><circle cx="18" cy="9" r="2" fill="currentColor"/><circle cx="9" cy="18" r="2" fill="currentColor"/><path d="M6.5 7L16.5 8M7 16.5L16.5 10" stroke="currentColor" stroke-width="1.4"/></svg>
+            <span>Map</span>
+          </button>
+          <button class="skills__view-btn" data-view="grid" data-cursor="hover" aria-label="Grid view">
+            <svg viewBox="0 0 24 24" width="16" height="16"><rect x="3" y="3" width="7" height="7" rx="1.5" fill="currentColor"/><rect x="14" y="3" width="7" height="7" rx="1.5" fill="currentColor"/><rect x="3" y="14" width="7" height="7" rx="1.5" fill="currentColor"/><rect x="14" y="14" width="7" height="7" rx="1.5" fill="currentColor"/></svg>
+            <span>Grid</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="skills__stage" id="skillsMap">
+        <canvas class="skills__canvas" id="skillsCanvas" aria-hidden="true"></canvas>
+        <div class="skills__tooltip" id="skillsTooltip" aria-hidden="true"></div>
+        <p class="skills__hint" id="skillsHint">Hover the nodes · drag to nudge · tap a filter to focus</p>
+      </div>
+
+      <div class="skills__grid" id="skillsGrid" hidden></div>
+    </section>
+
+    <!-- LIVE DEMO / AI PLAYGROUND -->
+    <section class="section lab" id="demo">
+      <div class="section__head reveal">
+        <span class="section__index">03</span>
+        <h2 class="section__title">Try my work, live</h2>
+      </div>
+      <p class="lab__lead reveal">
+        A real-time computer-vision pipeline running <strong>entirely in your browser</strong> —
+        the same model family (BlazePose, BlazeFace) I deployed on NVIDIA Jetson, plus a live
+        metrics panel and a structured event stream in my real <code>CVSEVENT</code> logging format.
+        Your camera feed never leaves your device.
+      </p>
+
+      <div class="lab__panel reveal">
+        <div class="lab__controls">
+          <div class="lab__modes" id="labModes" role="tablist" aria-label="Choose a vision task">
+            <button class="lab__mode is-active" data-mode="object" data-cursor="hover" role="tab" aria-selected="true">🎯 Object detection</button>
+            <button class="lab__mode" data-mode="pose" data-cursor="hover" role="tab" aria-selected="false">🦴 Pose</button>
+            <button class="lab__mode" data-mode="face" data-cursor="hover" role="tab" aria-selected="false">😊 Face mesh</button>
+          </div>
+          <div class="lab__sources">
+            <button class="lab__src-btn" id="labCamBtn" data-cursor="hover">
+              <span class="lab__rec"></span> Start camera
+            </button>
+            <label class="lab__src-btn lab__upload" data-cursor="hover">
+              Upload image
+              <input type="file" accept="image/*" id="labFile" hidden />
+            </label>
+          </div>
+        </div>
+
+        <div class="lab__main">
+          <div class="lab__stage" id="labStage">
+            <video class="lab__media" id="labVideo" playsinline muted></video>
+            <img class="lab__media" id="labImage" alt="" hidden />
+            <canvas class="lab__overlay" id="labCanvas"></canvas>
+            <div class="lab__status" id="labStatus">
+              <span class="lab__status-icon">⚡</span>
+              <span id="labStatusText">Pick a task, then start your camera or upload an image.</span>
+            </div>
+            <div class="lab__badge" id="labBadge" hidden></div>
+          </div>
+
+          <aside class="lab__side">
+            <div class="lab__metrics">
+              <div class="lab__metric">
+                <span class="lab__metric-val" id="mFps">0</span>
+                <span class="lab__metric-label">FPS</span>
+              </div>
+              <div class="lab__metric">
+                <span class="lab__metric-val" id="mLatency">0<small>ms</small></span>
+                <span class="lab__metric-label">Inference</span>
+              </div>
+              <div class="lab__metric">
+                <span class="lab__metric-val" id="mCount">0</span>
+                <span class="lab__metric-label">Detections</span>
+              </div>
+            </div>
+            <div class="lab__model">
+              <span class="lab__model-dot"></span>
+              <span id="labModel">EfficientDet-Lite0 · WASM</span>
+            </div>
+            <div class="lab__log-head">
+              <span>event stream</span>
+              <span class="lab__log-live" id="labLogLive">idle</span>
+            </div>
+            <div class="lab__log" id="labLog" aria-live="polite"></div>
+          </aside>
+        </div>
+      </div>
+      <p class="lab__note reveal">
+        Built with MediaPipe Tasks (WebAssembly + WebGL). Models are fetched once from Google's CDN;
+        all inference runs locally on your machine.
+      </p>
+    </section>
+
+    <!-- EXPERIENCE -->
+    <section class="section experience" id="experience">
+      <div class="section__head reveal">
+        <span class="section__index">04</span>
+        <h2 class="section__title">Experience</h2>
+      </div>
+      <div class="exp__company reveal">
+        <div class="exp__company-main">
+          <h3>Associate Software Engineer</h3>
+          <p class="exp__company-name">KeyValue Software Systems</p>
+        </div>
+        <p class="exp__company-meta">Jul 2024 – Present · Kochi, Kerala</p>
+      </div>
+      <div class="timeline" id="timeline"></div>
+    </section>
+
+    <!-- PROJECTS -->
+    <section class="section projects" id="projects">
+      <div class="section__head reveal">
+        <span class="section__index">05</span>
+        <h2 class="section__title">Personal projects</h2>
+      </div>
+      <div class="projects__grid" id="projectsGrid"></div>
+    </section>
+
+    <!-- MENTORING / SPEAKING -->
+    <section class="section mentoring" id="mentoring">
+      <div class="section__head reveal">
+        <span class="section__index">06</span>
+        <h2 class="section__title">Speaking &amp; mentoring</h2>
+      </div>
+      <div class="mentoring__grid" id="mentoringGrid"></div>
+    </section>
+
+    <!-- EDUCATION & CERTS -->
+    <section class="section education" id="education">
+      <div class="section__head reveal">
+        <span class="section__index">07</span>
+        <h2 class="section__title">Education &amp; certifications</h2>
+      </div>
+      <div class="education__grid">
+        <div class="edu-card reveal" data-cursor="hover">
+          <span class="edu-card__tag">Degree</span>
+          <h3>B.Tech (Hons.) — Computer Science &amp; Engineering</h3>
+          <p class="edu-card__school">TKM College of Engineering, Kollam</p>
+          <p class="edu-card__meta">Aug 2020 – Jun 2024</p>
+          <p class="edu-card__cgpa"><span>8.91</span> / 10 CGPA</p>
+        </div>
+        <div class="certs reveal">
+          <h3 class="certs__title">Training &amp; certifications</h3>
+          <ul class="certs__list" id="certsList"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section class="section contact" id="contact">
+      <div class="contact__inner reveal">
+        <p class="contact__eyebrow">Have a project or a role in mind?</p>
+        <h2 class="contact__title">Let's build something<br/><span>intelligent.</span></h2>
+        <a href="mailto:krishofficial05@gmail.com" class="contact__email" data-cursor="hover">krishofficial05@gmail.com</a>
+        <div class="contact__links">
+          <a href="https://github.com/krishnapriyarajeev" target="_blank" rel="noopener" class="contact__link" data-cursor="hover">
+            GitHub <svg viewBox="0 0 24 24" width="14" height="14"><path d="M7 17L17 7M17 7H8M17 7v9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+          <a href="https://www.linkedin.com/in/krishnapriya-rajeev-6b4808204" target="_blank" rel="noopener" class="contact__link" data-cursor="hover">
+            LinkedIn <svg viewBox="0 0 24 24" width="14" height="14"><path d="M7 17L17 7M17 7H8M17 7v9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+          <a href="tel:+916282742469" class="contact__link" data-cursor="hover">
+            +91 62827 42469
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>© <span id="year"></span> Krishnapriya Rajeev</p>
+    <p class="footer__made">Designed &amp; built with care · Chengannur, Kerala</p>
+    <a href="#home" class="footer__top" data-cursor="hover" aria-label="Back to top">↑ Top</a>
+  </footer>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/main.js"></script>
+  <script type="module" src="assets/js/lab.js"></script>
+</body>
+</html>

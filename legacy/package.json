@@ -1,0 +1,13 @@
+{
+  "name": "portfolio-website",
+  "version": "1.0.0",
+  "description": "Creative portfolio website for Krishnapriya Rajeev — AI Engineer",
+  "main": "index.html",
+  "scripts": {
+    "dev": "npx --yes serve . -l 5173",
+    "start": "npx --yes serve . -l 5173"
+  },
+  "keywords": ["portfolio", "ai-engineer", "machine-learning", "computer-vision"],
+  "author": "Krishnapriya Rajeev",
+  "license": "MIT"
+}
