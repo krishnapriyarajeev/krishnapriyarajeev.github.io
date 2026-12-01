@@ -30,12 +30,12 @@ export const diagrams: Record<string, Diagram> = {
   "conversational-analytics-agent": {
     title: "Guarded NL-to-SQL agent architecture",
     caption:
-      "Safety lives in code, not in the prompt. The model writes SQL; deterministic layers check columns, scope and cost before BigQuery runs it.",
+      "Safety lives in code, not in the prompt. Version 1 checks columns, scope and cost before BigQuery runs a query. Version 2 runs inside the chat assistant, and a data server checks each query with the user's own permissions.",
     width: GRID.width,
-    height: 446,
+    height: 528,
     zones: [
-      zone("Staff app path", 10, 28, 930, 254),
-      zone("Chat assistant path · MCP", 10, 310, 930, 90),
+      zone("Version 1 · Python agent", 10, 28, 930, 254),
+      zone("Version 2 · inside the chat assistant", 10, 310, 930, 172),
     ],
     nodes: [
       node("user", 0, 56, "Staff browser", "plain-English question", "external"),
@@ -48,9 +48,12 @@ export const diagrams: Record<string, Diagram> = {
       node("pg", 2, 220, "PostgreSQL", "audit · results · evals", "store"),
       node("runner", 3, 220, "Query runner", "dry run · 5 GB approval", "core", { mine: true }),
       node("bq", 4, 220, "BigQuery", "analytics mart", "store"),
-      node("assistant", 0, 338, "Chat assistant", "calls a sub-agent", "external"),
-      node("mcp", 1, 338, "MCP server", "FastMCP · SQLite index", "core", { mine: true }),
-      node("service", 2, 338, "Data service", "own guard · cost caps"),
+      node("assistant", 0, 338, "Chat assistant", "routes to sub-agents", "external"),
+      node("subagent", 1, 338, "Data sub-agent", "lean · 1 POST per call", "model", { mine: true }),
+      node("dataserver", 2, 338, "Data server", "TypeScript · MCP tools"),
+      node("checks", 3, 338, "Query checks", "dry run · daily budget"),
+      node("cards", 0, 420, "Cards + dashboards", "pin an answer", "external"),
+      node("evals", 1, 420, "Eval suite", "122 questions, graded", "core", { mine: true }),
     ],
     edges: [
       { from: "user", to: "bff" },
@@ -62,9 +65,12 @@ export const diagrams: Record<string, Diagram> = {
       { from: "guard", to: "runner", label: "safe SQL" },
       { from: "runner", to: "bq" },
       { from: "runner", to: "pg" },
-      { from: "assistant", to: "mcp" },
-      { from: "mcp", to: "service" },
-      { from: "service", to: "bq", route: "hv", label: "per-client views" },
+      { from: "assistant", to: "subagent" },
+      { from: "subagent", to: "dataserver" },
+      { from: "dataserver", to: "checks" },
+      { from: "checks", to: "bq", route: "hv", label: "user's scope" },
+      { from: "assistant", to: "cards" },
+      { from: "evals", to: "subagent" },
     ],
   },
 
@@ -295,7 +301,7 @@ export const diagrams: Record<string, Diagram> = {
   "unattended-luggage-detection": {
     title: "Unattended luggage detection architecture",
     caption:
-      "A bag counts as attended while a person is near it or it moves. The engine reads only the newest fragment and 1 frame in 30, to fit a 2-CPU container.",
+      "A bag counts as attended while a person is near it or it moves. The engine reads only the newest fragment and 1 frame in 30, to fit a 2-CPU container. A separate adapter brings in alerts from fixed cameras that run their own AI box.",
     width: GRID.width,
     height: 446,
     zones: [
@@ -314,6 +320,8 @@ export const diagrams: Record<string, Diagram> = {
       node("tracker", 4, 180, "Tracker", "ByteTrack · DeepSORT"),
       node("alert", 3, 262, "Alert + throttle", "image → S3, JSON → API"),
       node("rules", 4, 262, "Dwell rules", "person near? bag still?"),
+      node("aibox", 0, 262, "Fixed-camera AI box", "sends its own alerts", "external"),
+      node("adapter", 1, 262, "Alert adapter", "push alerts + images", "core", { mine: true }),
       node("app", 2, 352, "Security app", "alert · email · push", "external"),
       node("api", 3, 352, "Cloud API", "alert category", "external"),
     ],
@@ -330,6 +338,17 @@ export const diagrams: Record<string, Diagram> = {
       { from: "rules", to: "alert" },
       { from: "alert", to: "api" },
       { from: "api", to: "app" },
+      { from: "aibox", to: "adapter" },
+      {
+        from: "adapter",
+        to: "api",
+        points: [
+          [285, 310],
+          [285, 330],
+          [630, 330],
+          [630, 352],
+        ],
+      },
     ],
   },
 
@@ -381,7 +400,7 @@ export const diagrams: Record<string, Diagram> = {
       node("features", 3, 56, "13 features", "pose · depth · face"),
       node("catboost", 4, 56, "CatBoost models", "height, then weight", "model", { mine: true }),
       node("gate", 4, 138, "Send gate", "once, then ≤ 1 per 60 s", "core", { mine: true }),
-      node("serial", 4, 220, "Serial link", "vendor frame, 460800"),
+      node("serial", 4, 220, "Serial protocol", "LE frames · checksum", "core", { mine: true }),
       node("ecu", 4, 310, "Seat ECU", "moves the seat", "external"),
     ],
     edges: [
@@ -396,6 +415,63 @@ export const diagrams: Record<string, Diagram> = {
       { from: "catboost", to: "gate" },
       { from: "gate", to: "serial" },
       { from: "serial", to: "ecu" },
+    ],
+  },
+
+  pitchme: {
+    title: "PitchMe architecture",
+    caption:
+      "The live call and the review are separate. The buyer talks over WebRTC while the server records; after the call, one Redis job runs 4 checks at the same time, so a restart never loses a review.",
+    width: GRID.width,
+    height: 380,
+    zones: [
+      zone("Live call · WebRTC", 10, 28, 550, 172),
+      zone("Backend", 580, 28, 360, 172),
+      zone("Review checks · run in parallel", 200, 228, 740, 90),
+    ],
+    nodes: [
+      node("app", 0, 56, "Phone app", "Expo · React Native", "external"),
+      node("lk", 1, 56, "LiveKit server", "one room per call"),
+      node("agent", 2, 56, "AI buyer agent", "Deepgram + Groq LLM", "model"),
+      node("egress", 1, 138, "Egress recorder", "records the call"),
+      node("store", 2, 138, "MinIO / S3", "per-user folders", "store"),
+      node("api", 3, 56, "API", "FastAPI · JWT"),
+      node("pg", 4, 56, "PostgreSQL", "deals · scores", "store"),
+      node("redis", 3, 138, "Redis queue", "RQ review jobs", "store"),
+      node("worker", 4, 138, "Review worker", "4 checks at once"),
+      node("clone", 0, 256, "Voice clone", "Cartesia (optional)", "external"),
+      node("content", 1, 256, "Content judge", "LLM vs your playbook", "model"),
+      node("speech", 2, 256, "Speech", "Whisper: pace, fillers", "model"),
+      node("voice", 3, 256, "Voice", "Praat: pitch, jitter"),
+      node("body", 4, 256, "Body language", "MediaPipe pose, face", "model"),
+    ],
+    edges: [
+      { from: "app", to: "lk" },
+      { from: "agent", to: "lk" },
+      { from: "lk", to: "egress" },
+      { from: "egress", to: "store" },
+      { from: "agent", to: "api" },
+      {
+        from: "app",
+        to: "api",
+        dashed: true,
+        points: [
+          [95, 104],
+          [95, 121],
+          [630, 121],
+          [630, 104],
+        ],
+      },
+      { from: "api", to: "pg" },
+      { from: "api", to: "redis" },
+      { from: "redis", to: "worker" },
+      { from: "worker", to: "pg", label: "scores" },
+      { from: "worker", to: "body" },
+      // One bus at y=214 fans the job out to the checks below it.
+      { from: "worker", to: "voice", points: [[855, 186], [855, 214], [665, 214], [665, 256]] },
+      { from: "worker", to: "speech", points: [[855, 186], [855, 214], [475, 214], [475, 256]] },
+      { from: "worker", to: "content", points: [[855, 186], [855, 214], [285, 214], [285, 256]] },
+      { from: "content", to: "clone" },
     ],
   },
 

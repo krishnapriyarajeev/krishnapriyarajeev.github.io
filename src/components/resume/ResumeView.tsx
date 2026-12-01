@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { profile } from "@/data/profile";
-import { certifications, education } from "@/data/credentials";
-import { employer, resumeTracks, type ResumeEntry, type ResumeTrack } from "@/data/resumes";
+import { certifications } from "@/data/credentials";
+import { employer, resumeEducation, resumeTracks, type ResumeEntry, type ResumeTrack } from "@/data/resumes";
 
 const bare = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
 
@@ -31,7 +31,8 @@ function Entry({ entry }: { entry: ResumeEntry }) {
           </Link>
         )}
       </div>
-      <p className="mt-0.5 font-mono text-[11px] text-cream-faint print:text-[8.5pt]">{entry.stack}</p>
+      {/* The 1-page PDF matches the compact resume, which has no stack lines. */}
+      <p className="mt-0.5 font-mono text-[11px] text-cream-faint print:hidden">{entry.stack}</p>
       <ul className="mt-2 space-y-1.5 print:mt-1 print:space-y-0.5">
         {entry.points.map((p, j) => (
           <li
@@ -48,7 +49,7 @@ function Entry({ entry }: { entry: ResumeEntry }) {
 }
 
 export function ResumeView({ track }: { track: ResumeTrack }) {
-  const section = "mt-10 print:mt-4";
+  const section = "mt-10 print:mt-3";
   return (
     <main className="resume-sheet mx-auto max-w-3xl px-4 pb-24 pt-28 sm:px-6 sm:pt-32 print:max-w-none print:p-0">
       {/* Plain links, so switching versions works without JavaScript. */}
@@ -148,7 +149,7 @@ export function ResumeView({ track }: { track: ResumeTrack }) {
             {employer.period} · {employer.location}
           </span>
         </div>
-        <ol className="mt-5 space-y-6 print:mt-2 print:space-y-2.5">
+        <ol className="mt-5 space-y-6 print:mt-1.5 print:space-y-2">
           {track.entries.map((e) => (
             <Entry key={e.title} entry={e} />
           ))}
@@ -160,7 +161,7 @@ export function ResumeView({ track }: { track: ResumeTrack }) {
           <h2 id="personal" className="label">
             Personal projects
           </h2>
-          <ol className="mt-4 space-y-6 print:mt-1">
+          <ol className="mt-4 space-y-6 print:mt-1 print:space-y-1.5">
             {track.personal.map((e) => (
               <Entry key={e.title} entry={e} />
             ))}
@@ -172,24 +173,18 @@ export function ResumeView({ track }: { track: ResumeTrack }) {
         <h2 id="edu" className="label">
           Education
         </h2>
-        {education
-          .filter((e) => !e.secondary)
-          .map((e) => (
-            <div key={e.school} className="mt-3 print:mt-1">
-              <p className="font-display text-base font-medium text-cream print:text-[10pt]">
-                {e.degree}
-                {e.field && `, ${e.field}`}
-              </p>
-              <p className="mt-0.5 text-sm text-cream-dim print:text-[9pt]">
-                {e.school}
-                <span className="font-mono text-[11px] text-cream-faint print:text-[8.5pt]">
-                  {" "}
-                  · {e.start} – {e.end}
-                  {e.grade ? ` · ${e.grade}` : ""}
-                </span>
-              </p>
-            </div>
-          ))}
+        <div className="mt-3 print:mt-1">
+          <p className="font-display text-base font-medium text-cream print:text-[10pt]">
+            {resumeEducation.degree}
+          </p>
+          <p className="mt-0.5 text-sm text-cream-dim print:text-[9pt]">
+            {resumeEducation.school}
+            <span className="font-mono text-[11px] text-cream-faint print:text-[8.5pt]">
+              {" "}
+              · {resumeEducation.period} · {resumeEducation.grade}
+            </span>
+          </p>
+        </div>
       </section>
 
       <section className={`${section} print:hidden`} aria-labelledby="certs-r">

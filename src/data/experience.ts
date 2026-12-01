@@ -23,12 +23,14 @@ export const experience: Role[] = [
     client: "Client: an AI marketing-creative platform",
     period: "Sep 2026 – Present",
     summary:
-      "An agent that answers plain-English questions from a BigQuery warehouse, built to replace a legacy BI tool: guarded SQL, 17 chart types, daily-refreshed dashboards and an MCP server for the platform's chat assistant. One of 3 developers.",
+      "An agent that answers plain-English questions from a BigQuery warehouse, built to replace a legacy BI tool. It started as a Python service with guarded SQL, 17 chart types and dashboards, and now runs as the data sub-agent of the platform's chat assistant. One of 3 developers.",
     points: [
       "Built column-sensitivity tags (blocked, aggregate-only) tracked through CTEs, subqueries and UNIONs, so an aggregate-only column can feed counts and joins but never reaches the output.",
       "Built client scope that the model cannot widen, and a 5 GB approval step bound to a hash of the exact SQL and parameters.",
       "Built verified-query retrieval with full text, embeddings and rank fusion; hit@3 rose from 0.83 to 0.98 on 128 labelled questions.",
-      "Moved charts from Vega to ECharts (17 types) and wrote a 122-question widget eval suite that scores rows, chart choice and an LLM judge.",
+      "Moved charts from Vega to ECharts (17 types) and wrote a 122-question eval suite that grades the data, the chart and the written answer.",
+      "Made the second version's data sub-agent leaner: a smaller prompt, 1 JSON-RPC POST per data-server call and a catalog warmed at build, so the data tools took 22–32% less time per question.",
+      "Moved the default reasoning level to medium after a 129-question eval showed the lowest level picked the reviewed query less often.",
     ],
     tags: ["Agno", "FastAPI", "sqlglot", "BigQuery", "pgvector", "MCP", "ECharts"],
     caseStudy: "conversational-analytics-agent",
@@ -63,20 +65,21 @@ export const experience: Role[] = [
     caseStudy: "pharma-campaign-intelligence",
   },
   {
-    title: "LLM Shopping Assistant: Data and Observability",
+    title: "Production LLM Shopping Assistant",
     project: "Retail shopping assistant",
     client: "Client: a Fortune 5 US healthcare retailer",
     period: "Jan 2026 – Jul 2026",
     summary:
-      "A production LangGraph shopping assistant on the retailer's product pages. I worked on the agent's tools, the data pipelines behind it, and the streaming log pipeline and dashboard that observe it.",
+      "A production LangGraph shopping assistant on the retailer's product pages: it answers product questions and adds items to the cart. I worked across the assistant, set up its review RAG, and built the data pipelines and the streaming log pipeline and dashboard that observe it.",
     points: [
+      "Worked on the LangGraph and FastAPI flow: a router picks the flow, agent loops call the retailer's APIs for stock and purchase, and RAG covers the product reviews.",
       "Added the live price tool and a deterministic comparison table that needs no LLM call at request time.",
       "Built a Dataflow job that derives 4–5 comparison factors per category and per-product values with Vertex AI Gemini, replacing a 333-line comparison prompt.",
-      "Built idempotent review ingestion (status state machine, primary-key upserts) into PostgreSQL and Qdrant; a QA audit of 965,869 rows found no duplicates.",
+      "Set up the review ingestion and the RAG system around it: 965K reviews in PostgreSQL and Qdrant, made idempotent with a status state machine and primary-key upserts; a QA audit of 965,869 rows found no duplicates.",
       "Built the streaming Dataflow log pipeline (Pub/Sub, per-request session windows) that writes raw events to BigQuery and 5 analytics tables to Cloud SQL, replacing a Cloud Run ingestor that hit BigQuery quotas.",
       "Wrote the agent's log contract (node prefix, TOOL_* events, a pre-Pub/Sub filter) and most of the 6-tab Streamlit dashboard.",
     ],
-    tags: ["LangGraph", "FastAPI", "Pub/Sub", "Dataflow", "BigQuery", "Cloud SQL", "Streamlit"],
+    tags: ["LangGraph", "FastAPI", "Qdrant", "Pub/Sub", "Dataflow", "BigQuery", "Cloud SQL", "Streamlit"],
     caseStudy: "agent-observability-platform",
   },
   {
@@ -87,7 +90,7 @@ export const experience: Role[] = [
     summary: "Two quick computer vision proofs of concept on public data, built to show stakeholders what was possible.",
     points: [
       "Pill-to-NDC matching: a YOLO detector (0.91 mAP50) finds each pill, and EfficientNetV2M embeddings with cosine retrieval over 7,666 reference pills match it, so new pills need no retraining.",
-      "Empty-shelf detection that flags gaps on retail shelves.",
+      "Empty-shelf detection that flags gaps on retail shelves and sends email and webhook alerts when a shelf passes a set threshold.",
     ],
     tags: ["Ultralytics YOLO", "TensorFlow/Keras", "OpenCV", "Embeddings"],
   },
@@ -97,7 +100,7 @@ export const experience: Role[] = [
     client: "Client: a dealership imaging company",
     period: "Oct 2025 – Jan 2026",
     summary:
-      "A model and validator that check a car is at the requested angle before a dealership photo is taken. Only developer.",
+      "A model and validator that check a car is at the requested angle before a dealership photo is taken. Led and built it as the only developer.",
     points: [
       "Replaced a segmentation heuristic with YOLO11-pose (vehicle box plus 4 wheel keypoints) and a geometric validator for 5 views plus 3 mirrored; 731 of 735 validation vehicles got the correct view class.",
       "Built 3 SageMaker pipelines: S3 ingestion, Label Studio export to YOLO labels, and GPU training with test-split evaluation, ONNX and CoreML export and an MLflow registry.",
@@ -124,12 +127,13 @@ export const experience: Role[] = [
     title: "Unattended Luggage Detection",
     project: "Security robot video analytics",
     client: "Client: a security-robotics company",
-    period: "Feb 2025 – Sep 2025",
+    period: "Dec 2024 – Sep 2025",
     summary:
-      "A module in a cloud video-analytics engine that tracks people and bags in a robot's camera stream and alerts when a bag is left alone. I owned the data, training, benchmarks and Triton serving; the engine logic and trackers are the team's.",
+      "A module in a cloud video-analytics engine that tracks people and bags in a robot's camera stream and alerts when a bag has nobody near it for 5 s. I owned the data, training, benchmarks and Triton serving; the production engine logic and trackers are mostly the team's.",
     points: [
-      "Built a cleaned 301K-image, 21-class foundation set and a 4-class robot-camera set (person, backpack, handbag, suitcase).",
-      "Tuned YOLO11 over 100 trials and trained RF-DETR to 0.80 mAP50 for fewer false alarms.",
+      "Built the alert adapter for fixed CCTV cameras with their own AI box (Dec 2024) and a first prototype of the luggage rules (Mar 2025).",
+      "Built a cleaned 301K-image, 21-class foundation set and a 4-class robot-camera set (1,330 images, 6,516 boxes), audited for wrong labels, class imbalance and wrong class mappings.",
+      "Tuned YOLO11 over 100 trials and benchmarked it against RF-DETR (0.75 vs 0.80 mAP50) for fewer false alarms.",
       "Served RF-DETR from NVIDIA Triton with the ONNX Runtime backend over gRPC.",
     ],
     tags: ["YOLO11", "RF-DETR", "ByteTrack", "DeepSORT", "Triton", "Kinesis Video Streams"],
@@ -154,7 +158,7 @@ export const experience: Role[] = [
   {
     title: "Smart Seating for ADAS Vehicles",
     project: "Edge AI on NVIDIA Jetson AGX Orin",
-    client: "Proof of concept for an automotive client",
+    client: "Product for an automotive client, shown at expos",
     period: "Nov 2024 – Jan 2025",
     summary:
       "A two-camera vision pipeline on a Jetson AGX Orin that estimates a driver's height and weight and sends them to the seat ECU over serial. Built with a teammate.",
@@ -163,6 +167,7 @@ export const experience: Role[] = [
       "Built the YOLO11 TensorRT pipeline and face detector; Depth Anything V2 also runs as a TensorRT engine.",
       "Trained the CatBoost height and weight models on 13 pose, depth and face-ratio features, after comparing XGBoost, Random Forest, an ANN and linear regression.",
       "Replaced a thread-per-camera pool with one GStreamer loop that keeps every 4th frame at 512×512.",
+      "Wrote the serial protocol to the seat ECU from the client's spec: little-endian binary frames with a 16-bit checksum at 460800 baud, over PySerial.",
     ],
     tags: ["Jetson AGX Orin", "TensorRT", "YOLO11", "Depth Anything V2", "CatBoost", "GStreamer", "PySerial"],
     caseStudy: "smart-seating-edge-ai",

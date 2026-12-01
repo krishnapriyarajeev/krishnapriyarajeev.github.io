@@ -36,7 +36,7 @@ All content is typed data in `src/data/` — no components need touching.
 | File | Holds |
 |---|---|
 | `profile.ts` | Name, role, links, email, education |
-| `projects.ts` | The ten case studies |
+| `projects.ts` | The eleven case studies |
 | `diagrams.ts` | One architecture diagram per case study, keyed by slug |
 | `resumes.ts` | The two resume tracks shown on `/resume/` and `/resume/cv-ml/` |
 | `experience.ts` | Role timeline |

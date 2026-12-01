@@ -16,7 +16,7 @@ export default function ProjectsPage() {
         digit={3}
         label="Projects"
         title="Case studies"
-        intro="Ten systems, each written up as an engineering problem with its architecture diagram: the constraint, the decision, and what it produced."
+        intro="Eleven systems, each written up as an engineering problem with its architecture diagram: the constraint, the decision, and what it produced."
       />
 
       <ul className="mt-12 space-y-4">

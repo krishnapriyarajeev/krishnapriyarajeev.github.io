@@ -30,16 +30,16 @@ export const projects: Project[] = [
     title: "Guarded NL-to-SQL Analytics Agent",
     kind: "Agentic AI · Data Systems",
     oneLiner:
-      "An agent that turns plain-English questions into checked SQL over a BigQuery warehouse, with charts, daily-refreshed dashboards and an MCP server for a chat assistant.",
+      "An agent that turns plain-English questions into checked SQL over a BigQuery warehouse. It started as a Python service and now runs as the data sub-agent of the platform's chat assistant.",
     context: "Client: an AI marketing-creative platform",
     period: "Sep 2026 – Present",
     role:
-      "One of 3 developers. I built the SQL safety layers (column sensitivity, client scope, cost approval), verified-query retrieval, the chart layer and the widget eval suite.",
+      "One of 3 developers. In the first version I built the SQL safety layers (column sensitivity, client scope, cost approval), verified-query retrieval, the chart layer and the eval suite. In the second version I made the data sub-agent leaner and faster and moved the evals onto the chat assistant.",
     metrics: [
       { value: "0.83 → 0.98", label: "retrieval hit@3, 128 questions" },
-      { value: "17", label: "chart types" },
+      { value: "22–32%", label: "less data-tool time per question" },
       { value: "5 GB", label: "approval step, bound to a query hash" },
-      { value: "122", label: "widget eval questions" },
+      { value: "122", label: "eval questions: data, chart, answer" },
     ],
     problem: [
       "Internal teams answered data questions through a legacy BI tool with 145 dashboard pages. The platform wanted to replace it with an agent that answers plain-English questions straight from the warehouse.",
@@ -49,7 +49,7 @@ export const projects: Project[] = [
       "Client data stays in GCP, so the models run on Vertex AI in the EU.",
       "The model must never widen a client's scope or see raw sensitive values.",
       "Every query runs under a hard byte cap, with a human approval step above a soft cap.",
-      "The same agent serves a staff web app and a chat assistant over MCP.",
+      "Inside the chat assistant, the agent acts with the user's own permissions, never a shared service account.",
     ],
     approach: [
       {
@@ -78,17 +78,31 @@ export const projects: Project[] = [
           "Before writing new SQL, the agent searches a library of verified queries. I built the first hybrid search (full text plus embeddings, with rank fusion) and later the SQLite index behind the MCP server. On 128 labelled questions, hit@3 rose from 0.83 with keywords alone to 0.98 with vectors.",
         ],
       },
+      {
+        heading: "Second version: a lean sub-agent",
+        body: [
+          "The team then moved the data layer to a TypeScript data server with MCP tools. It checks each query with a BigQuery dry run, scopes rows by the user's permissions and enforces a daily byte budget. The agent became a sub-agent of the platform's chat assistant.",
+          "I made that sub-agent leaner. It now gets only the cards it can draw and none of the assistant's file or creative rules. Each data-server call is 1 JSON-RPC POST instead of a full MCP session, and the entity catalog is embedded in the background at build time.",
+        ],
+      },
+      {
+        heading: "Evals decide the defaults",
+        body: [
+          "The lowest reasoning level made the sub-agent faster and cheaper. A 129-question eval then showed that it picked the reviewed query less often (85 times instead of 100) and wrote its own SQL more often. So the default moved to the middle level: speed is not worth a worse query choice.",
+        ],
+      },
     ],
     results: [
       "The golden set passed 42 of 42 over 3 runs, and the holdout set passed 60 of 60.",
-      "Charts moved from Vega to ECharts with 17 types; a chart over the size limit folds instead of failing.",
-      "Dashboards store a definition that the guard applies on every refresh, and widgets refresh daily.",
-      "A 122-question widget eval scores rows, chart choice and an LLM judge.",
+      "In the first version, charts moved from Vega to ECharts with 17 types, and a chart over the size limit folds instead of failing.",
+      "With 1 POST per call, the 6 data tools took 22–32% less time per question, and the first catalog lookup on a new worker dropped from about 7.2 s to 0.9 s.",
+      "The 122-question eval suite now runs against the chat assistant and grades the cards it presents: data, chart and written answer.",
     ],
     stack: [
-      { group: "Agent", items: ["Agno", "Claude + Gemini on Vertex AI", "FastAPI", "FastMCP"] },
+      { group: "Agent", items: ["Agno", "Claude + Gemini on Vertex AI", "FastAPI", "MCP"] },
       { group: "SQL safety", items: ["sqlglot", "BigQuery dry run"] },
-      { group: "Data", items: ["BigQuery", "PostgreSQL + pgvector", "SQLite FTS5"] },
+      { group: "Data", items: ["BigQuery", "PostgreSQL + pgvector", "SQLite FTS5", "Redis"] },
+      { group: "Second version", items: ["TypeScript data server", "JSON-RPC", "Chat-assistant sub-agent"] },
       { group: "Interface", items: ["Next.js", "React 19", "ECharts", "Zod"] },
       { group: "Quality", items: ["pytest", "vitest", "LLM-judge evals", "OpenTelemetry"] },
     ],
@@ -99,19 +113,19 @@ export const projects: Project[] = [
   },
   {
     slug: "agent-observability-platform",
-    title: "LLM Shopping Assistant: Data and Observability",
-    kind: "Agentic AI · Streaming Data",
+    title: "Production LLM Shopping Assistant",
+    kind: "Agentic AI · RAG · Streaming Data",
     oneLiner:
-      "Agent tools, data pipelines and a streaming log pipeline for a production LangGraph shopping assistant on a national retailer's product pages.",
+      "A LangGraph shopping assistant on a national retailer's product pages, with the review RAG, comparison pipeline and streaming log pipeline behind it.",
     context: "Client: a Fortune 5 US healthcare retailer",
     period: "Jan 2026 – Jul 2026",
     role:
-      "One of several engineers. I wrote the Dataflow log pipeline, most of the observability dashboard, the live price tool, most of the comparison-factor code and the idempotent review ingestion.",
+      "One of several engineers, working across the assistant. I set up the review ingestion and the RAG system around it, and wrote the live price tool, most of the comparison-factor code, the Dataflow log pipeline and most of the observability dashboard.",
     metrics: [
+      { value: "965K", label: "product reviews in the RAG store" },
+      { value: "0", label: "duplicates in the review audit" },
       { value: "5", label: "analytics tables built at ingest" },
-      { value: "0", label: "duplicates in a 965K-row review audit" },
       { value: "82", label: "tests on the log pipeline" },
-      { value: "10 s", label: "per-request session window" },
     ],
     problem: [
       "A shopping assistant answers questions about one product on the retailer's product pages: details, reviews, coupons, store stock and add to cart. The team could not see which agent nodes were slow, where requests failed, or whether the assistant led to an add-to-cart.",
@@ -124,6 +138,18 @@ export const projects: Project[] = [
       "Deploys run through GitOps across QA and production.",
     ],
     approach: [
+      {
+        heading: "A router, agent loops and review RAG",
+        body: [
+          "The assistant runs on LangGraph behind FastAPI, with Redis sessions. A router sends each question to the right flow. Agent loops call the retailer's APIs for price, store stock and add to cart, and review questions go to a RAG search over the product reviews.",
+        ],
+      },
+      {
+        heading: "Review ingestion that can run twice",
+        body: [
+          "I set up the ingestion that loads 965K product reviews into PostgreSQL and Qdrant. A status state machine and primary-key upserts make it idempotent, so a second run adds no duplicates.",
+        ],
+      },
       {
         heading: "Streaming Dataflow instead of Cloud Run",
         body: [
@@ -151,8 +177,8 @@ export const projects: Project[] = [
     ],
     results: [
       "Log ingestion left the BigQuery quota path. The design estimate put Dataflow at $500–800 a month against $3,500–17,500 for the Cloud Run path, at 200K requests a day.",
-      "A Streamlit dashboard with 6 tabs (overview, node metrics, errors, traces, raw logs, out-of-context) runs its SQL fetches in parallel.",
-      "Review ingestion is idempotent through a status state machine and primary-key upserts; a QA audit of 965,869 rows found no duplicates.",
+      "A Streamlit dashboard with 6 tabs (overview, node metrics, errors, traces, raw logs, out-of-context) shows errors, traces and add-to-cart counts, and runs its SQL fetches in parallel.",
+      "A QA audit of 965,869 review rows found no duplicates.",
       "A live price tool and a deterministic comparison tool shipped in the agent.",
     ],
     stack: [
@@ -303,7 +329,7 @@ export const projects: Project[] = [
       "A YOLO11-pose model and a geometric validator that check a car is at the requested angle before a dealership photo is taken, trained through SageMaker pipelines.",
     context: "Client: a dealership imaging company",
     period: "Oct 2025 – Jan 2026",
-    role: "Only developer: data, model, validators, the labelling loop and the 3 SageMaker pipelines.",
+    role: "Led and built it as the only developer: data, model, validators, the labelling loop and the 3 SageMaker pipelines.",
     metrics: [
       { value: "99.5%", label: "correct view class (validation)" },
       { value: "4,809", label: "training images" },
@@ -429,14 +455,14 @@ export const projects: Project[] = [
     oneLiner:
       "A video-analytics module that finds people and bags in a security robot's camera stream, tracks them, and alerts when a bag is left alone.",
     context: "Client: a security-robotics company",
-    period: "Feb 2025 – Sep 2025",
+    period: "Dec 2024 – Sep 2025",
     role:
-      "I built the datasets, tuned and trained the detectors (YOLO11 and RF-DETR), ran the benchmarks and served RF-DETR on Triton. The engine logic and trackers are the team's.",
+      "I built the alert adapter for a fixed-camera AI box and a first prototype of the luggage rules. Then I built and audited the datasets, tuned and trained the detectors (YOLO11 and RF-DETR), ran the benchmarks and served RF-DETR on Triton. The production engine logic and trackers are mostly the team's.",
     metrics: [
       { value: "301K", label: "images in the cleaned base set" },
-      { value: "0.80", label: "RF-DETR mAP50" },
+      { value: "0.80 vs 0.75", label: "mAP50, RF-DETR vs YOLO11" },
       { value: "100", label: "YOLO11 tuning trials" },
-      { value: "4", label: "classes in the robot-camera set" },
+      { value: "6,516", label: "boxes in the robot-camera set" },
     ],
     problem: [
       "Security robots patrol public spaces. Staff want an alert when a bag stays still with nobody near it.",
@@ -463,7 +489,19 @@ export const projects: Project[] = [
       {
         heading: "Two label spaces",
         body: [
-          "I built a cleaned 21-class foundation set and a 4-class robot-camera set (person, backpack, handbag, suitcase), and fine-tuned base weights instead of retraining on the small set.",
+          "I built a cleaned 21-class foundation set and a 4-class robot-camera set (person, backpack, handbag, suitcase: 1,330 images, 6,516 boxes), and fine-tuned base weights instead of retraining on the small set.",
+        ],
+      },
+      {
+        heading: "Audit the data before training",
+        body: [
+          "I checked both sets for wrong labels, class imbalance (18 people for every suitcase) and wrong class mappings. The clean-up removed 4,661 orphan images, 2,372 orphan labels and 6 corrupt images from the foundation set.",
+        ],
+      },
+      {
+        heading: "Fixed cameras first",
+        body: [
+          "Before the robot work, I built the adapter for fixed CCTV cameras that run their own AI box. It subscribes to the box's alerts, receives its push alerts and saves their JSON and images, and exposes APIs that take the alerts in.",
         ],
       },
       {
@@ -474,7 +512,7 @@ export const projects: Project[] = [
       },
     ],
     results: [
-      "RF-DETR reached 0.80 mAP50 on the robot-camera set.",
+      "RF-DETR reached 0.80 mAP50 on the robot-camera set, against 0.75 for the tuned YOLO11. The two use different evaluators, so the gap is a guide, not an exact measure.",
       "Alerts reach the security app as an image in S3 plus JSON to the cloud API, with a throttle per module.",
       "Triton serving works as a demo; it is not yet wired into the engine.",
     ],
@@ -563,10 +601,10 @@ export const projects: Project[] = [
     kind: "Edge AI · Computer Vision",
     oneLiner:
       "A two-camera vision pipeline on NVIDIA Jetson AGX Orin that estimates a driver's height and weight and sends them to the seat ECU.",
-    context: "Proof of concept for an automotive client",
+    context: "Product for an automotive client, shown at expos",
     period: "Nov 2024 – Jan 2025",
     role:
-      "Built with a teammate. I wrote the two-camera trigger logic, the YOLO11 TensorRT pipeline and the face detector, simplified the concurrency, and trained and compared the height and weight models.",
+      "Built with a teammate. I wrote the two-camera trigger logic, the YOLO11 TensorRT pipeline, the face detector and the serial protocol to the seat ECU, simplified the concurrency, and trained and compared the height and weight models.",
     metrics: [
       { value: "2", label: "RTSP cameras" },
       { value: "13", label: "features per frame" },
@@ -574,7 +612,7 @@ export const projects: Project[] = [
       { value: "On-device", label: "no cloud inference" },
     ],
     problem: [
-      "Setting a seat well depends on the driver's height and weight. The proof of concept had to estimate both from cameras as the driver walks up to the car.",
+      "Setting a seat well depends on the driver's height and weight. The system had to estimate both from cameras as the driver walks up to the car.",
       "All inference had to run inside the car, on a Jetson, and end as a signal the seat ECU already understands.",
     ],
     constraints: [
@@ -608,9 +646,15 @@ export const projects: Project[] = [
           "One loop reads both cameras through GStreamer and keeps every 4th frame at 512×512. It replaced a thread-per-camera pool that shared face-mesh state.",
         ],
       },
+      {
+        heading: "A serial protocol to the ECU's spec",
+        body: [
+          "I wrote the link to the seat ECU from the client's specification. Each value goes as a little-endian binary frame: start bytes 0x5AA5, a transaction type, a length, a type byte and the value, then a 16-bit sum checksum. Height and weight go as 2 frames at 460800 baud, and the code waits up to 1 s for the ECU's reply.",
+        ],
+      },
     ],
     results: [
-      "Height and weight reach the ECU in the vendor's frame (start bytes 0x5AA5, 16-bit checksum) at 460800 baud.",
+      "Height and weight reach the ECU in the vendor's frame, and the seat sets itself.",
       "CatBoost beat XGBoost, Random Forest, an ANN and linear regression in the model comparison.",
       "The cabin camera also runs drowsiness (eye aspect ratio) and emotion checks for the in-car screen.",
     ],
@@ -623,6 +667,74 @@ export const projects: Project[] = [
     repo: null,
     demo: null,
     repoNote: PRIVATE,
+    featured: true,
+  },
+  {
+    slug: "pitchme",
+    title: "PitchMe: AI Sales-Call Rehearsal",
+    kind: "Voice Agents · Multimodal · Personal project",
+    oneLiner:
+      "Rehearse a sales call with an AI buyer on a live voice and video call, then get a debrief that scores content, speech, voice and body language.",
+    context: "Personal project",
+    period: "Nov 2026",
+    role: "Solo project: backend, AI buyer, review worker and the phone app.",
+    metrics: [
+      { value: "676", label: "backend and app tests in CI" },
+      { value: "4", label: "review checks run at the same time" },
+      { value: "50 / 20 / 15 / 15", label: "content, body, speech, voice weights" },
+      { value: "10 days", label: "177 commits, 17 pull requests" },
+    ],
+    problem: [
+      "On a real sales call, it is too late to fix a price quoted from memory, an objection with no answer ready or a pitch that runs too fast.",
+      "I wanted a buyer who acts like the real one, and a review that says what to fix while there is still time.",
+    ],
+    constraints: [
+      "The call must feel live, so the buyer has to hear, think and speak within a normal pause.",
+      "A review takes minutes and must survive a server restart.",
+      "Only the user's own lines get a score; the buyer's voice must never count against them.",
+      "Each user's recordings and playbooks stay in that user's own storage folder.",
+    ],
+    approach: [
+      {
+        heading: "A buyer set up for each deal",
+        body: [
+          "The user names the prospect and company and picks the buyer's role, the deal stage and how hard they push back. The buyer agent joins a LiveKit room over WebRTC. It hears with Deepgram, thinks with an LLM on Groq and speaks with Deepgram, and LiveKit Egress records the call.",
+        ],
+      },
+      {
+        heading: "The review runs as a job",
+        body: [
+          "After the call, the API puts a review job on a Redis (RQ) queue. The worker runs the content, speech, voice and body-language checks at the same time and reports each stage, and the app polls every 3 s to show it.",
+        ],
+      },
+      {
+        heading: "Content checked against the playbook",
+        body: [
+          "An LLM judge marks each buyer question as handled, weak, dodged, inaccurate or not in the playbook (a PDF, PowerPoint, Word or text upload). Each stronger answer names its source, and the app can play it back in a clone of the user's voice.",
+        ],
+      },
+      {
+        heading: "Delivery from the recording",
+        body: [
+          "Speech uses the Whisper transcript (pace, pauses, filler words), voice uses Praat (pitch, volume, jitter, shimmer) and body language uses MediaPipe pose and face landmarks. The worker finds the buyer's lines in the recording and scores only the user's. A dimension that cannot be scored says why, and the others share its weight.",
+        ],
+      },
+    ],
+    results: [
+      "The backend and the app are complete, with 576 backend tests and 100 app tests that CI runs on every pull request.",
+      "A test checks that the AI code never imports the server code, and every upload is checked against the user's own folder.",
+      "Still to do: a full live call on a phone in a development build, and a debrief with a cloned voice end to end.",
+    ],
+    stack: [
+      { group: "Real time", items: ["LiveKit", "livekit-agents", "WebRTC", "Silero VAD"] },
+      { group: "AI", items: ["Deepgram Nova-3", "Groq (Whisper, LLM)", "Praat", "MediaPipe"] },
+      { group: "Backend", items: ["FastAPI", "PostgreSQL", "Redis + RQ", "MinIO (S3)", "Alembic"] },
+      { group: "App", items: ["Expo", "React Native", "TypeScript"] },
+      { group: "Quality", items: ["pytest", "Jest", "GitHub Actions"] },
+    ],
+    repo: "https://github.com/krishnapriyarajeev/pitchme",
+    demo: null,
+    repoNote: null,
     featured: true,
   },
   {

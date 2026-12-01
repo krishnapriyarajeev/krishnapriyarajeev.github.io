@@ -1,52 +1,71 @@
 export type SkillGroup = { title: string; items: string[] };
 
-/** The union of the skills on both resume tracks (src/data/resumes.ts). */
+/**
+ * The union of the skills on both resume tracks (src/data/resumes.ts),
+ * plus the voice and real-time stack from the PitchMe personal project.
+ */
 export const skills: SkillGroup[] = [
-  { title: "Languages", items: ["Python", "TypeScript", "SQL", "JavaScript", "Java", "C"] },
+  { title: "Languages", items: ["Python", "TypeScript", "SQL"] },
   {
     title: "LLM & agents",
     items: [
       "LangGraph",
       "Agno",
       "OpenAI Agents SDK",
-      "Tool-calling & ReAct agents",
-      "RAG",
-      "NL-to-SQL",
-      "Hybrid retrieval",
-      "Structured output (Pydantic, Zod)",
-      "LLM evals",
       "MCP",
+      "Tool-calling agents",
+      "NL-to-SQL",
+      "Structured output (Pydantic, Zod)",
+      "Guardrails",
+      "Human-in-the-loop approval",
+      "PII masking",
+      "LLM evals",
     ],
   },
+  { title: "RAG & retrieval", items: ["Hybrid retrieval", "Embeddings", "pgvector", "Qdrant"] },
+  { title: "Voice & real time", items: ["LiveKit Agents", "Deepgram", "Groq", "Praat", "Redis + RQ"] },
   {
-    title: "Computer vision",
-    items: ["YOLO11 (detect, segment, pose)", "RF-DETR", "ByteTrack", "DeepSORT", "Depth Anything V2", "MediaPipe", "SAM 2.1", "OpenCV"],
-  },
-  {
-    title: "Optimization & deployment",
-    items: ["TensorRT", "ONNX", "NVIDIA Triton", "CoreML", "Jetson AGX Orin", "GStreamer"],
-  },
-  {
-    title: "ML frameworks",
-    items: ["PyTorch", "scikit-learn", "CatBoost", "XGBoost", "TensorFlow / Keras", "MLflow"],
-  },
-  {
-    title: "Data engineering",
-    items: ["BigQuery", "Pub/Sub", "Dataflow (Apache Beam)", "AWS SQS", "sqlglot", "Idempotent ingestion", "Label Studio", "Roboflow"],
-  },
-  {
-    title: "Cloud & MLOps",
+    title: "Computer vision & edge AI",
     items: [
-      "AWS (S3, EC2, SageMaker, Kinesis Video Streams)",
-      "GCP (Cloud SQL, Vertex AI)",
-      "Docker",
-      "Kubernetes & Helm",
-      "GitHub Actions",
-      "ArgoCD",
+      "Ultralytics YOLO (detect, segment, pose)",
+      "RF-DETR",
+      "ByteTrack / DeepSORT",
+      "Depth Anything V2",
+      "MediaPipe",
+      "OpenCV",
+      "TensorRT / ONNX",
+      "CoreML",
+      "Triton Inference Server",
+      "NVIDIA Jetson (GStreamer)",
     ],
   },
   {
-    title: "Backend & data stores",
-    items: ["FastAPI", "NestJS", "GraphQL", "PostgreSQL", "pgvector", "Redis", "Qdrant"],
+    title: "ML & MLOps",
+    items: [
+      "PyTorch",
+      "scikit-learn",
+      "pandas",
+      "NumPy",
+      "CatBoost",
+      "XGBoost",
+      "TensorFlow / Keras",
+      "MLflow",
+      "AWS SageMaker",
+      "Label Studio",
+    ],
+  },
+  {
+    title: "Cloud & data engineering",
+    items: [
+      "GCP (BigQuery, Dataflow / Apache Beam, Pub/Sub, Cloud SQL, Vertex AI)",
+      "AWS (S3, EC2, SQS, SageMaker, Kinesis Video Streams)",
+      "Docker",
+      "Git",
+      "GitHub Actions (CI/CD)",
+    ],
+  },
+  {
+    title: "Backend",
+    items: ["FastAPI", "NestJS", "GraphQL", "PostgreSQL", "Redis", "sqlglot", "pytest"],
   },
 ];
